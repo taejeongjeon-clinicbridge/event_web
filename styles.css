@@ -1,0 +1,530 @@
+/* ==========================================================================
+   Clinic Bridge · M:SPAC 2026 표지 (Figma 687:11601)
+   1920×1080 아트보드를 그대로 옮기고, script.js가 화면에 맞게 스케일한다.
+   모든 요소의 기본 스타일 = 피그마의 최종 화면. 애니메이션은 그 위에 얹는다.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2");
+}
+
+:root {
+  --orange: #ef5800;
+  --orange-text: #e15b0d;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-travel: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* 기둥 한 칸의 그라디언트 (피그마 radial gradient 그대로) */
+  --stripe-gradient: url("data:image/svg+xml;utf8,<svg viewBox='0 0 128.14 1582.9' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(7.2793e-7 -292.4 38.234 3.5669e-7 128.14 1126.4)'><stop stop-color='rgba(255,255,255,0)' offset='0.16'/><stop stop-color='rgba(128,128,128,0.375)' offset='0.45'/><stop stop-color='rgba(96,96,96,0.46875)' offset='0.5225'/><stop stop-color='rgba(64,64,64,0.5625)' offset='0.595'/><stop stop-color='rgba(32,32,32,0.65625)' offset='0.6675'/><stop stop-color='rgba(16,16,16,0.70313)' offset='0.70375'/><stop stop-color='rgba(8,8,8,0.72656)' offset='0.72188'/><stop stop-color='rgba(0,0,0,0.75)' offset='0.74'/><stop stop-color='rgba(0,0,0,1)' offset='1'/></radialGradient></defs></svg>");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--orange);
+}
+
+/* --------------------------------------------------------------------------
+   Stage
+   -------------------------------------------------------------------------- */
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--orange);
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  transform-origin: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage img {
+  display: block;
+  max-width: none;
+}
+
+/* --------------------------------------------------------------------------
+   배경 글로우
+   -------------------------------------------------------------------------- */
+
+.glow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation:
+    glow-in 2.4s var(--ease-out) backwards,
+    glow-drift var(--drift-duration, 16s) ease-in-out 2.4s infinite alternate;
+}
+
+.glow__shape {
+  position: relative;
+  flex: none;
+}
+
+.glow__shape img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.glow--right {
+  left: 571.98px;
+  top: 281px;
+  width: 1480.539px;
+  height: 847.52px;
+  --drift-x: -90px;
+  --drift-y: -50px;
+  --drift-scale: 1.12;
+  --drift-duration: 15s;
+}
+
+.glow--right .glow__shape {
+  width: 1343.378px;
+  height: 802.205px;
+  /* Tailwind v4 순서: rotate → scale → skew */
+  transform: rotate(-2.45deg) scaleY(0.99) skewX(7.49deg);
+}
+
+.glow--right .glow__shape img {
+  /* inset: -66.48% -39.7% */
+  left: -39.7%;
+  top: -66.48%;
+  width: 179.4%;
+  height: 232.96%;
+}
+
+.glow--left {
+  left: -32px;
+  top: 310.83px;
+  width: 1184.186px;
+  height: 840.753px;
+  --drift-x: 110px;
+  --drift-y: -40px;
+  --drift-scale: 1.1;
+  --drift-duration: 19s;
+}
+
+.glow--left .glow__shape {
+  width: 1150.834px;
+  height: 748.501px;
+  transform: rotate(175.36deg) scaleY(-0.99) skewX(-7.49deg);
+}
+
+.glow--left .glow__shape img {
+  /* inset: -71.25% -46.34% */
+  left: -46.34%;
+  top: -71.25%;
+  width: 192.68%;
+  height: 242.5%;
+}
+
+/* --------------------------------------------------------------------------
+   세로 빛기둥
+   주의: .stripes 에 opacity/transform/will-change 를 주면 stacking context가
+   생겨 기둥의 mix-blend-mode: screen 이 배경 글로우와 섞이지 않는다.
+   -------------------------------------------------------------------------- */
+
+.stripe {
+  --w: 128.143px;
+  position: absolute;
+  top: var(--t);
+  width: var(--w);
+  height: 1582.871px;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation:
+    stripe-in 1.8s var(--ease-out) calc(2s + var(--c) * 0.08s) backwards,
+    stripe-float calc(7s + var(--i) * 0.9s) ease-in-out calc(4.4s + var(--d) * 0.25s) infinite alternate;
+}
+
+.stripe--left {
+  left: calc(126px + var(--i) * var(--w));
+}
+
+.stripe--right {
+  left: calc(1023px + var(--i) * var(--w));
+}
+
+.stripe__fill {
+  width: 100%;
+  height: 100%;
+  border-left: 2.133px solid transparent;
+  background-image: var(--stripe-gradient);
+  opacity: 0.4;
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 1794px 1520.333px, 960px 1732.208px;
+  mask-size: 1794px 1520.333px, 960px 1732.208px;
+  /* 피그마에서 두 마스크가 중첩(교집합)되어 있다 */
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+
+  animation: stripe-shimmer 7s ease-in-out calc(5.6s + var(--d) * 0.22s) infinite;
+}
+
+/* 마스크 1: Lines 그룹 전체(126, -411)에 걸린 세로 페이드
+   마스크 2: Left/Right 그룹(…, 144.9)에 걸린 기둥별 상단 페이드 */
+.stripe--left .stripe__fill {
+  -webkit-mask-image: var(--mask-lines), var(--mask-left);
+  mask-image: var(--mask-lines), var(--mask-left);
+  -webkit-mask-position:
+    calc(var(--i) * var(--w) * -1) calc((var(--t) + 411px) * -1),
+    calc(var(--i) * var(--w) * -1) calc((var(--t) - 144.9px) * -1);
+  mask-position:
+    calc(var(--i) * var(--w) * -1) calc((var(--t) + 411px) * -1),
+    calc(var(--i) * var(--w) * -1) calc((var(--t) - 144.9px) * -1);
+}
+
+.stripe--right .stripe__fill {
+  transform: scaleX(-1); /* 피그마: rotate(180deg) scaleY(-1) */
+  -webkit-mask-image: var(--mask-lines), var(--mask-right);
+  mask-image: var(--mask-lines), var(--mask-right);
+  -webkit-mask-position:
+    calc(-897px - var(--i) * var(--w)) calc((var(--t) + 411px) * -1),
+    calc(-63px - var(--i) * var(--w)) calc((var(--t) - 144.9px) * -1);
+  mask-position:
+    calc(-897px - var(--i) * var(--w)) calc((var(--t) + 411px) * -1),
+    calc(-63px - var(--i) * var(--w)) calc((var(--t) - 144.9px) * -1);
+}
+
+/* --------------------------------------------------------------------------
+   노이즈 텍스처
+   -------------------------------------------------------------------------- */
+
+.noise {
+  position: absolute;
+  left: 0;
+  top: -179.99px;
+  width: 1920px;
+  height: 1673.09px;
+  background: url("assets/noise-texture.png") left top / 1257.889px 1257.889px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   엠블럼
+   -------------------------------------------------------------------------- */
+
+.emblem {
+  position: absolute;
+  left: 197px;
+  top: 340px;
+  width: 345px;
+  height: 358px;
+  isolation: isolate;
+  /* 1) 화면 중앙에서 흐릿하게 떠오르고  2) 제자리(왼쪽)로 미끄러져 들어간 뒤  3) 천천히 떠다닌다.
+     emblem-travel 의 backwards fill 이 이동 전까지 엠블럼을 중앙에 붙잡아 둔다. */
+  animation:
+    emblem-appear 1.6s var(--ease-out) 0.25s backwards,
+    emblem-travel 1.5s var(--ease-travel) 2s backwards,
+    emblem-float 7s ease-in-out 3.6s infinite alternate;
+}
+
+/* 엠블럼 뒤에서 피어났다 사라지는 빛. 기본값은 보이지 않음(= 피그마 화면). */
+.emblem::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 1100px;
+  height: 1100px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 190, 0.5),
+    rgba(255, 170, 96, 0.2) 42%,
+    rgba(255, 140, 60, 0) 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: emblem-halo 3.4s ease-out 0.25s backwards;
+}
+
+.emblem img {
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   헤드라인
+   -------------------------------------------------------------------------- */
+
+.headline {
+  position: absolute;
+  left: 742px;
+  top: 526px;
+  width: 812px;
+  margin: 0;
+  transform: translateY(-50%);
+  color: #fff;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  word-break: break-word;
+}
+
+.headline__line {
+  display: block;
+  margin-bottom: 16px;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  /* 아래에서 올라오는 글줄을 가리는 창. 좌우는 하이라이트 박스가 삐져나오므로 넉넉히. */
+  clip-path: inset(0 -40px);
+}
+
+.headline__line--last {
+  margin-bottom: 0;
+  line-height: 1.3;
+}
+
+.headline__text {
+  display: block;
+  animation: line-up 1.25s var(--ease-out) backwards;
+}
+
+.headline__line:nth-child(1) .headline__text { animation-delay: 3.4s; }
+.headline__line:nth-child(2) .headline__text { animation-delay: 3.54s; }
+.headline__line:nth-child(3) .headline__text { animation-delay: 3.68s; }
+
+/* "직접 진행하는" 흰 박스: 흰 글자 위로 (흰 배경 + 주황 글자) 레이어가 왼쪽부터 덮인다 */
+.highlight {
+  position: relative;
+  display: inline-block;
+}
+
+.highlight__box {
+  position: absolute;
+  left: -7px;
+  top: 0;
+  height: 100%;
+  padding: 0 11px 0 7px; /* 글자 폭 422 + 7 + 11 = 440 */
+  white-space: nowrap;
+  color: var(--orange-text);
+  /* 피그마의 440×94 흰 사각형: 줄 상단에서 7px 아래 */
+  background: linear-gradient(#fff, #fff) no-repeat 0 7px / 100% 94px;
+  animation: highlight-wipe 0.9s var(--ease-in-out) 4.6s backwards;
+}
+
+/* --------------------------------------------------------------------------
+   하단 로고
+   -------------------------------------------------------------------------- */
+
+.brands {
+  position: absolute;
+  left: 50%;
+  top: 988px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  transform: translateX(-50%);
+  animation: brands-in 1.2s var(--ease-out) 5.1s backwards;
+}
+
+.brands__mspac {
+  position: relative;
+  flex: none;
+  width: 200px;
+  height: 32px;
+  overflow: hidden;
+  opacity: 0.7;
+}
+
+.brands__mspac img {
+  position: absolute;
+  left: -7.73%;
+  top: -304.6%;
+  width: 115.47%;
+  height: 720.69%;
+}
+
+.brands__divider {
+  position: relative;
+  flex: none;
+  width: 0;
+  height: 24px;
+}
+
+.brands__divider img {
+  position: absolute;
+  left: -0.5px;
+  top: 0;
+}
+
+.brands__cb {
+  flex: none;
+  width: 178px;
+  height: 32px;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes — 등장 애니메이션은 from 만 정의하고 끝 상태는 기본 스타일을 쓴다
+   -------------------------------------------------------------------------- */
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes glow-drift {
+  to {
+    translate: var(--drift-x) var(--drift-y);
+    scale: var(--drift-scale);
+  }
+}
+
+@keyframes stripe-in {
+  from {
+    opacity: 0;
+    translate: 0 260px;
+  }
+}
+
+@keyframes stripe-float {
+  to {
+    transform: translateY(-36px);
+  }
+}
+
+@keyframes stripe-shimmer {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes emblem-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+    filter: blur(22px);
+  }
+}
+
+/* 아트보드 중앙(960, 540) → 엠블럼 자리 중심(369.5, 519) */
+@keyframes emblem-travel {
+  from {
+    translate: 590.5px 21px;
+    scale: 1.3;
+  }
+}
+
+@keyframes emblem-halo {
+  0% {
+    opacity: 0;
+    scale: 0.55;
+  }
+  30% {
+    opacity: 1;
+    scale: 1;
+  }
+  55% {
+    opacity: 0.85;
+    scale: 1.05;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
+
+@keyframes emblem-float {
+  to {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes highlight-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes brands-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   반복 재생 (script.js)
+   is-leaving  : 한 사이클의 끝. 내용이 부드럽게 사라진다. (transition 이라
+                 떠다니는 애니메이션을 끊지 않고 그 자리에서 사라진다)
+   is-resetting: 잠깐 붙였다 떼어 등장 애니메이션을 처음으로 되돌린다.
+                 배경 글로우는 끊기지 않도록 초기화에서 제외한다.
+   -------------------------------------------------------------------------- */
+
+.stage.is-leaving .emblem,
+.stage.is-leaving .headline,
+.stage.is-leaving .brands {
+  opacity: 0;
+  filter: blur(12px);
+  transition: opacity 0.9s var(--ease-in-out), filter 0.9s var(--ease-in-out);
+}
+
+.stage.is-leaving .headline {
+  transition-delay: 0.08s;
+}
+
+.stage.is-leaving .brands {
+  transition-delay: 0.16s;
+}
+
+.stage.is-leaving .stripe {
+  opacity: 0;
+  transition: opacity 1s var(--ease-in-out) calc(0.1s + var(--c) * 0.03s);
+}
+
+.stage.is-resetting *:not(.glow),
+.stage.is-resetting *::before {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    animation: none !important;
+  }
+}
